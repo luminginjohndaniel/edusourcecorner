@@ -1,26 +1,11 @@
 const path = require('path');
 const fs = require('fs');
-const crypto = require('crypto');
 const multer = require('multer');
 const express = require('express');
 const db = require('../config/db');
+const { hashPassword, verifyPassword, validPasswordInput, requireAdmin } = require('../lib/security');
 
 const router = express.Router();
-
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
-
-function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(':')) return false;
-  const [salt, keyHex] = storedHash.split(':');
-  const keyBuf = Buffer.from(keyHex, 'hex');
-  const derivedBuf = crypto.scryptSync(password, salt, 64);
-  if (keyBuf.length !== derivedBuf.length) return false;
-  return crypto.timingSafeEqual(keyBuf, derivedBuf);
-}
 
 async function getCurrentUser(req) {
   return req && req.currentUser ? req.currentUser : null;
@@ -924,49 +909,8 @@ router.get('/items/:id', async (req, res) => {
 
 
 
-// ADMIN ACCESS PROTECTION
-router.use('/admin', async (req, res, next) => {
-  try {
-    res.set('Cache-Control', 'no-store');
-
-    // Use the authenticated user verified by server.js
-    const currentUser = await getCurrentUser(req);
-
-    if (!currentUser) {
-      return res.redirect('/login');
-    }
-
-    const userId = Number(currentUser.id);
-
-    const adminIds = (process.env.ADMIN_USER_IDS || '')
-      .split(',')
-      .map(id => Number(id.trim()))
-      .filter(id => Number.isSafeInteger(id) && id > 0);
-
-    // Verify administrator privileges
-    if (
-      !Number.isSafeInteger(userId) ||
-      userId <= 0 ||
-      !adminIds.includes(userId)
-    ) {
-      return res.status(403).send(
-        'Access denied. Administrators only.'
-      );
-    }
-
-    req.adminUser = currentUser;
-
-    next();
-
-  } catch (err) {
-    console.error('Admin access error:', err);
-
-    return res.status(500).send(
-      'Unable to verify administrator access.'
-    );
-  }
-});
-
+// ADMIN ACCESS PROTECTION — all admin routes must follow this middleware.
+router.use('/admin', requireAdmin);
 
 
 // REGISTERED STUDENT MANAGEMENT
@@ -1124,26 +1068,6 @@ router.get('/admin', async (req, res) => {
       []
     );
 
-    const users = await safeQuery(
-      `SELECT *
-       FROM users
-       ORDER BY id DESC
-       LIMIT 25`,
-      [],
-      []
-    );
-
-    const reports = await safeQuery(
-      `SELECT r.*, l.name AS item_name, u.username AS reporter_username
-       FROM reports r
-       LEFT JOIN listings l ON l.id = r.listing_id
-       LEFT JOIN users u ON u.id = r.reporter_id
-       ORDER BY r.id DESC
-       LIMIT 20`,
-      [],
-      []
-    );
-
     res.render('admin', {
       pageTitle: 'Admin Panel',
       activeTab: 'admin',
@@ -1153,8 +1077,6 @@ router.get('/admin', async (req, res) => {
       ads,
       adMetrics,
       listings,
-      users,
-      reports,
       notice: req.query.notice || null
     });
   } catch (err) {
@@ -1263,13 +1185,13 @@ router.post('/signup', async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (!validPasswordInput(password) || password.length < 6) {
       return res.status(400).render('signup', {
         pageTitle: 'Sign Up',
         activeTab: 'signup',
         currentUser: null,
         prefs: { dark_mode: false },
-        errorMessage: 'Password must be at least 6 characters long.',
+        errorMessage: 'Password must be at least 6 characters and at most 1024 UTF-8 bytes.',
         formData
       });
     }
@@ -1343,11 +1265,11 @@ router.get('/login', async (req, res) => {
 
 // LOGIN SUBMIT
 router.post('/login', async (req, res) => {
-  const identifier = (req.body.identifier || '').trim();
-  const password = req.body.password || '';
+  const identifier = typeof req.body?.identifier === 'string' ? req.body.identifier.trim() : '';
+  const password = req.body?.password;
 
   try {
-    if (!identifier || !password) {
+    if (!identifier || identifier.length > 120 || !validPasswordInput(password)) {
       return res.status(400).render('login', {
         pageTitle: 'Log In',
         activeTab: 'login',
@@ -1363,33 +1285,14 @@ router.post('/login', async (req, res) => {
       [identifier.toLowerCase(), identifier.toLowerCase()]
     );
 
-    if (!user) {
+    // Never set a password through login. Missing/malformed hashes fail closed.
+    if (!user || !verifyPassword(password, user.password_hash)) {
       return res.status(401).render('login', {
         pageTitle: 'Log In',
         activeTab: 'login',
         currentUser: null,
         prefs: { dark_mode: false },
-        errorMessage: 'No account found with that username or email.',
-        identifier
-      });
-    }
-
-    let passwordOk = false;
-    if (user.password_hash) {
-      passwordOk = verifyPassword(password, user.password_hash);
-    } else {
-      const upgradedHash = hashPassword(password);
-      await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [upgradedHash, user.id]);
-      passwordOk = true;
-    }
-
-    if (!passwordOk) {
-      return res.status(401).render('login', {
-        pageTitle: 'Log In',
-        activeTab: 'login',
-        currentUser: null,
-        prefs: { dark_mode: false },
-        errorMessage: 'Incorrect password. Please try again.',
+        errorMessage: 'Invalid username, email or password.',
         identifier
       });
     }
@@ -1403,7 +1306,7 @@ router.post('/login', async (req, res) => {
       activeTab: 'login',
       currentUser: null,
       prefs: { dark_mode: false },
-      errorMessage: `Login failed: ${err.message}`,
+      errorMessage: 'Login is unavailable. Please try again later.',
       identifier
     });
   }

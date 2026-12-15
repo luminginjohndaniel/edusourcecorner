@@ -169,6 +169,9 @@
   </div>
 
   <div class="profile-actions">
+    <% if (typeof isAdmin !== 'undefined' && isAdmin && currentUser) { %>
+      <a href="/admin" class="sys-btn sys-btn-gold">Admin Portal</a>
+    <% } %>
     <a href="/settings" class="sys-btn sys-btn-gold">Edit Profile &amp; Settings</a>
     <a href="/login" class="sys-btn btn-light-solid">Switch Account</a>
     <a href="/signup" class="sys-btn btn-navy-outline">New Account</a>

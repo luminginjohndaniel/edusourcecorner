@@ -128,6 +128,7 @@
   <section class="sys-card">
     <h2 style="margin: 0 0 12px; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">Add Campus / Shop Ad</h2>
     <form action="/admin/ads" method="POST" class="admin-form">
+      <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
       <input type="text" name="sponsor_name" placeholder="Sponsor Name (e.g., Claro Recto Print Shop)" required />
       <select name="ad_type">
         <option value="banner">Nearby Shop · Banner Ad</option>
@@ -168,6 +169,7 @@
               <td><%= ad.is_active ? 'Active' : 'Paused' %></td>
               <td>
                 <form action="/admin/ads/<%= ad.id %>/toggle" method="POST" style="margin: 0;">
+                <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
                   <button type="submit" class="sys-btn" style="padding: 5px 10px; font-size: 0.78rem;">
                     <%= ad.is_active ? 'Pause' : 'Activate' %>
                   </button>
@@ -222,6 +224,7 @@
             <td><%= item.status %></td>
             <td>
               <form action="/admin/listings/<%= item.id %>/delete" method="POST" style="margin: 0;">
+                <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
                 <button type="submit" class="sys-btn" style="background: #B91C1C; color: #FFFFFF; padding: 5px 10px; font-size: 0.78rem;">Remove</button>
               </form>
             </td>

@@ -29,6 +29,9 @@
         <a href="/signup" class="sys-auth-btn sys-auth-signup <%= (typeof activeTab !== 'undefined' && activeTab === 'signup') ? 'active' : '' %>">Sign Up</a>
        <% } %>
         <a href="/settings" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'settings') ? 'active' : '' %>">Settings</a>
+        <% if (typeof isAdmin !== 'undefined' && isAdmin && typeof currentUser !== 'undefined' && currentUser) { %>
+          <a href="/admin" class="sys-auth-btn sys-auth-signup <%= (typeof activeTab !== 'undefined' && activeTab === 'admin') ? 'active' : '' %>">Admin</a>
+        <% } %>
       </nav>
     </div>
   </header>
