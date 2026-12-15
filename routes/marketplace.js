@@ -923,29 +923,31 @@ router.get('/items/:id', async (req, res) => {
 });
 
 
+
 // ADMIN ACCESS PROTECTION
 router.use('/admin', async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
 
+    // Use the authenticated user verified by server.js
     const currentUser = await getCurrentUser(req);
 
-    const sessionUserId = Number(req.session?.userId);
+    if (!currentUser) {
+      return res.redirect('/login');
+    }
+
+    const userId = Number(currentUser.id);
 
     const adminIds = (process.env.ADMIN_USER_IDS || '')
       .split(',')
       .map(id => Number(id.trim()))
       .filter(id => Number.isSafeInteger(id) && id > 0);
 
-    if (!currentUser) {
-      return res.redirect('/login');
-    }
-
+    // Verify administrator privileges
     if (
-      !Number.isSafeInteger(sessionUserId) ||
-      sessionUserId <= 0 ||
-      sessionUserId !== Number(currentUser.id) ||
-      !adminIds.includes(sessionUserId)
+      !Number.isSafeInteger(userId) ||
+      userId <= 0 ||
+      !adminIds.includes(userId)
     ) {
       return res.status(403).send(
         'Access denied. Administrators only.'
@@ -958,9 +960,13 @@ router.use('/admin', async (req, res, next) => {
 
   } catch (err) {
     console.error('Admin access error:', err);
-    return res.status(500).send('Unable to verify access.');
+
+    return res.status(500).send(
+      'Unable to verify administrator access.'
+    );
   }
 });
+
 
 
 // REGISTERED STUDENT MANAGEMENT
