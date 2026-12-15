@@ -1,0 +1,235 @@
+:root {
+  --navy: #062C52;
+  --navy-deep: #041D37;
+  --gold: #F5B800;
+  --bg-app: #F3F6FA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --border-color: #E2E8F0;
+}
+
+html.theme-dark {
+  --bg-app: #0B1220;
+  --bg-card: #111C2E;
+  --bg-subtle: #162338;
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --border-color: #23334D;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', 'Manrope', sans-serif;
+  background: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sys-header {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-bottom: 3px solid var(--gold);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.sys-header-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sys-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.sys-badge {
+  background: var(--gold);
+  color: var(--navy-deep);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.sys-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sys-nav a {
+  color: #E2E8F0;
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sys-nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sys-nav a.active {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+.sys-main {
+  flex: 1;
+  padding: 28px 24px 48px;
+}
+
+.sys-container {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.sys-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(6, 44, 82, 0.05);
+}
+
+.sys-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sys-btn-gold {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+.sys-footer {
+  text-align: center;
+  padding: 16px 24px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+}
+
+.mobile-dock {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sys-nav {
+    display: none;
+  }
+
+  .sys-main {
+    padding: 16px 14px 96px;
+  }
+
+  .sys-footer {
+    display: none;
+  }
+
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 8px 6px 10px;
+    z-index: 40;
+  }
+
+  .mobile-dock-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 6px 2px;
+  }
+
+  .mobile-dock-link.active {
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .mobile-dock-sell {
+    text-decoration: none;
+    background: var(--gold);
+    color: var(--navy-deep);
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    margin: -22px auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(245, 184, 0, 0.35);
+  }
+
+  .mobile-dock-sell span {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .mobile-dock-sell small {
+    font-size: 0.65rem;
+    line-height: 1.1;
+  }
+}
+
+.sys-nav .sys-auth-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 6px 13px;
+}
+
+.sys-nav .sys-auth-signup {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy-deep);
+  font-weight: 700;
+}
+
+.sys-nav .sys-auth-signup:hover {
+  background: #ffd038;
+  color: var(--navy-deep);
+}

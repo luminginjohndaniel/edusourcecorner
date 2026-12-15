@@ -1,0 +1,99 @@
+<%- include('partials/layout-top', { pageTitle: 'Log In', activeTab: 'me' }) %>
+
+<style>
+  .auth-box {
+    max-width: 460px;
+    margin: 12px auto;
+  }
+
+  .auth-title {
+    margin: 0 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+  }
+
+  .auth-sub {
+    margin: 0 0 18px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .auth-form {
+    display: grid;
+    gap: 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  .auth-error {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+</style>
+
+<div class="sys-card auth-box">
+  <h1 class="auth-title">Log in to EduSource</h1>
+  <p class="auth-sub">Access your USTP student marketplace profile, listings, and chats.</p>
+
+  <% if (errorMessage) { %>
+    <div class="auth-error"><%= errorMessage %></div>
+  <% } %>
+
+  <form action="/login" method="POST" class="auth-form">
+    <div>
+      <label class="field-label" for="identifier">Username or Email</label>
+      <input
+        id="identifier"
+        name="identifier"
+        type="text"
+        class="field-input"
+        placeholder="e.g. johndaneil or name@ustp.edu.ph"
+        value="<%= identifier || '' %>"
+        required
+      />
+    </div>
+
+    <div>
+      <label class="field-label" for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        class="field-input"
+        placeholder="Enter your password"
+        required
+      />
+    </div>
+
+    <button type="submit" class="sys-btn" style="padding: 12px 16px; font-size: 0.98rem;">Log In</button>
+  </form>
+
+  <p style="margin: 16px 0 0; font-size: 0.88rem; color: var(--text-muted); text-align: center;">
+    New student? <a href="/signup" style="color: var(--navy); font-weight: 700;">Create an account</a>
+  </p>
+</div>
+
+<%- include('partials/layout-bottom', { activeTab: 'me' }) %>

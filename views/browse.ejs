@@ -1,0 +1,154 @@
+<%- include('partials/layout-top', { pageTitle: 'Browse', activeTab: 'browse' }) %>
+
+<style>
+  .browse-head {
+    margin-bottom: 18px;
+  }
+
+  .browse-kicker {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+    text-transform: uppercase;
+  }
+
+  html.theme-dark .browse-kicker {
+    color: var(--gold);
+  }
+
+  .browse-head h1 {
+    margin: 4px 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  .browse-head p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .cat-chip {
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .cat-chip.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+  }
+
+  .browse-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+
+  .browse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .browse-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .browse-title {
+    margin: 8px 0 4px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .browse-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .browse-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .browse-price {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 1.08rem;
+    color: var(--navy);
+  }
+
+  html.theme-dark .browse-price {
+    color: var(--gold);
+  }
+</style>
+
+<div class="browse-head">
+  <div class="browse-kicker">Shared Student Marketplace</div>
+  <h1>Explore resources for every subject.</h1>
+  <p>Every published listing is visible to the student community.</p>
+</div>
+
+<div class="chip-row">
+  <% categories.forEach(cat => { %>
+    <a href="/browse?category=<%= encodeURIComponent(cat) %>" class="cat-chip <%= selectedCategory === cat ? 'active' : '' %>">
+      <%= cat %>
+    </a>
+  <% }) %>
+</div>
+
+<div class="browse-meta-bar">
+  <span><%= selectedCategory === 'All' ? 'Fresh finds' : selectedCategory %></span>
+  <span style="color: var(--text-muted); font-weight: 600;"><%= listings.length %> <%= listings.length === 1 ? 'item' : 'items' %></span>
+</div>
+
+<% if (listings && listings.length > 0) { %>
+  <div class="browse-grid">
+    <% listings.forEach(item => { %>
+      <article class="browse-card">
+        <div>
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);"><%= item.category %> · <%= item.status %></span>
+          <h2 class="browse-title"><%= item.name %></h2>
+          <div class="browse-sub"><%= item.item_condition %> · @<%= item.seller_username %></div>
+        </div>
+        <div class="browse-footer">
+          <span class="browse-price">&#8369;<%= Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></span>
+          <a href="/items/<%= item.id %>" class="sys-btn">Details</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="sys-card" style="text-align: center;">
+    <p style="margin: 0 0 12px; color: var(--text-muted);">No items found in this category yet.</p>
+    <a href="/sell" class="sys-btn sys-btn-gold">Sell an Item</a>
+  </div>
+<% } %>
+
+<%- include('partials/layout-bottom', { activeTab: 'browse' }) %>

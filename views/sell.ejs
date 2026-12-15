@@ -1,0 +1,186 @@
+<%- include('partials/layout-top', { pageTitle: 'Sell an Item', activeTab: 'sell' }) %>
+
+<style>
+  .sell-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .sell-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .field-group input,
+  .field-group select,
+  .field-group textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.94rem;
+  }
+
+  .boost-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .boost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .boost-option {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+  }
+
+  .boost-option input {
+    margin-bottom: 6px;
+  }
+
+  .boost-title {
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .boost-price {
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--gold);
+    margin: 2px 0;
+  }
+
+  .boost-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 680px) {
+    .field-row,
+    .boost-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="sell-wrap">
+  <div style="margin-bottom: 18px;">
+    <h1 style="margin: 0 0 6px; font-family: 'Manrope', sans-serif; font-size: 1.7rem; font-weight: 800;">Post a Listing</h1>
+    <p style="margin: 0; color: var(--text-muted);">Posting is free for USTP students. Optionally boost your item for extra visibility.</p>
+  </div>
+
+  <% if (errorMessage) { %>
+    <div style="background: rgba(220, 38, 38, 0.14); border: 1px solid rgba(220, 38, 38, 0.45); color: #FCA5A5; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px;">
+      <%= errorMessage %>
+    </div>
+  <% } %>
+
+  <div class="sys-card">
+    <form action="/sell" method="POST" enctype="multipart/form-data" class="sell-form">
+      <div class="field-group">
+        <label for="name">Item Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g., Casio fx-991ES Plus Scientific Calculator" required />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="price">Price (&#8369;)</label>
+          <input type="number" id="price" name="price" min="0" step="0.01" placeholder="450" required />
+        </div>
+
+        <div class="field-group">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="Textbooks">Textbooks</option>
+            <option value="Calculators">Calculators</option>
+            <option value="Reviewers">Reviewers</option>
+            <option value="Supplies">Supplies</option>
+            <option value="Lab Kits">Lab Kits</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="item_condition">Condition</label>
+          <select id="item_condition" name="item_condition" required>
+            <option value="Like New">Like New</option>
+            <option value="Good">Good</option>
+            <option value="Fair">Fair</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="photo">Photo (Optional)</label>
+          <input type="file" id="photo" name="photo" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" placeholder="Include edition, subject code, meetup spot on campus, or bundle inclusions..."></textarea>
+      </div>
+
+      <div class="boost-box">
+        <div style="font-weight: 800; font-size: 0.94rem;">Featured Listing Options (Optional)</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">Boost your listing so buyers spot it first.</div>
+
+        <div class="boost-grid">
+          <label class="boost-option">
+            <input type="radio" name="boost_type" value="none" checked />
+            <div class="boost-title">Standard</div>
+            <div class="boost-price">Free (&pound;0 / &#8369;0)</div>
+            <div class="boost-desc">Regular marketplace listing</div>
+          </label>
+
+          <label class="boost-option">
+            <input type="radio" name="boost_type" value="quick_boost" />
+            <div class="boost-title">Quick Boost</div>
+            <div class="boost-price">&#8369;15 &middot; 12 hours</div>
+            <div class="boost-desc">Pinned to top of search</div>
+          </label>
+
+          <label class="boost-option">
+            <input type="radio" name="boost_type" value="subject_pin" />
+            <div class="boost-title">Subject Pinning</div>
+            <div class="boost-price">&#8369;30 &middot; 3 days</div>
+            <div class="boost-desc">Pinned to top of category</div>
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <a href="/home" class="sys-btn" style="background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color);">Cancel</a>
+        <button type="submit" class="sys-btn sys-btn-gold">Publish Listing</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/layout-bottom', { activeTab: 'sell' }) %>

@@ -1,0 +1,139 @@
+</div>
+  </main>
+
+  <footer class="sys-footer">
+    <span>EduSource Corner · USTP Student Secondhand Marketplace</span>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="/home" class="mobile-dock-link <%= (typeof activeTab !== 'undefined' && activeTab === 'home') ? 'active' : '' %>">
+      <span>Home</span>
+    </a>
+    <a href="/browse" class="mobile-dock-link <%= (typeof activeTab !== 'undefined' && activeTab === 'browse') ? 'active' : '' %>">
+      <span>Browse</span>
+    </a>
+    <a href="/sell" class="mobile-dock-sell <%= (typeof activeTab !== 'undefined' && activeTab === 'sell') ? 'active' : '' %>" aria-label="Sell an item">
+      <span>+</span>
+      <small>Sell</small>
+    </a>
+    <a href="/chats" class="mobile-dock-link <%= (typeof activeTab !== 'undefined' && activeTab === 'chats') ? 'active' : '' %>">
+      <span>Chats</span>
+    </a>
+    <a href="/me" class="mobile-dock-link <%= (typeof activeTab !== 'undefined' && activeTab === 'me') ? 'active' : '' %>">
+      <span>Me</span>
+    </a>
+  </nav>
+</body>
+</html>
+<style>
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pageExit {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .web-container,
+  .sys-main {
+    animation: pageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  body.page-leaving .web-container,
+  body.page-leaving .sys-main {
+    animation: pageExit 0.14s ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .web-container,
+    .sys-main,
+    body.page-leaving .web-container,
+    body.page-leaving .sys-main {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    let isLeaving = false;
+
+    function navigateWithAnimation(url, formEl) {
+      if (isLeaving) return;
+      isLeaving = true;
+      document.body.classList.add('page-leaving');
+
+      const go = () => {
+        if (formEl) {
+          formEl.submit();
+        } else if (url) {
+          window.location.assign(url);
+        }
+      };
+
+      setTimeout(go, 130);
+    }
+
+    // Reset state if user navigates back/forward via browser cache
+    window.addEventListener('pageshow', function () {
+      isLeaving = false;
+      document.body.classList.remove('page-leaving');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) {
+        return;
+      }
+      if (link.hasAttribute('download') || link.getAttribute('target') === '_blank') {
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(href, window.location.origin);
+      } catch (_) {
+        return;
+      }
+
+      if (targetUrl.origin !== window.location.origin) return;
+      if (targetUrl.href === window.location.href) return;
+
+      e.preventDefault();
+      navigateWithAnimation(targetUrl.href, null);
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      if (form.getAttribute('target') === '_blank') return;
+
+      e.preventDefault();
+      navigateWithAnimation(null, form);
+    });
+  })();
+</script>

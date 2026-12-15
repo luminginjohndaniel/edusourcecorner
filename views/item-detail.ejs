@@ -1,0 +1,59 @@
+<%- include('partials/layout-top', { pageTitle: item.name, activeTab: 'browse' }) %>
+
+<style>
+  .detail-card {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .detail-photo {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border-color);
+  }
+
+  .detail-price {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0 14px;
+  }
+
+  html.theme-dark .detail-price {
+    color: var(--gold);
+  }
+</style>
+
+<div class="sys-card detail-card">
+  <div style="margin-bottom: 12px;">
+    <a href="/browse" style="text-decoration: none; color: var(--text-muted); font-size: 0.9rem;">&lsaquo; Back to Browse</a>
+  </div>
+
+  <% if (item.photo_url) { %>
+    <img src="<%= item.photo_url %>" alt="<%= item.name %>" class="detail-photo" />
+  <% } %>
+
+  <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">
+    <%= item.category %> · <%= item.item_condition %> · <%= item.status %>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Manrope', sans-serif; font-size: 1.65rem; font-weight: 800;"><%= item.name %></h1>
+  <div class="detail-price">&#8369;<%= Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></div>
+
+  <p style="line-height: 1.6; color: var(--text-main); margin: 0 0 18px;">
+    <%= item.description || 'No additional description provided by the seller.' %>
+  </p>
+
+  <div style="padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+    <div style="font-size: 0.9rem; color: var(--text-muted);">
+      Seller: <strong style="color: var(--text-main);">@<%= item.seller_username %></strong>
+      <% if (item.seller_program) { %> · <%= item.seller_program %><% } %>
+    </div>
+    <a href="/chats" class="sys-btn sys-btn-gold">Message Seller</a>
+  </div>
+</div>
+
+<%- include('partials/layout-bottom', { activeTab: 'browse' }) %>

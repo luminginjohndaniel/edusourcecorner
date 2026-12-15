@@ -1,0 +1,210 @@
+<%- include('partials/layout-top', { pageTitle: 'Admin Panel', activeTab: 'admin' }) %>
+
+<style>
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .metric-val {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .metric-lbl {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .admin-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .admin-form input,
+  .admin-form select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  @media (max-width: 820px) {
+    .admin-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div style="margin-bottom: 18px;">
+  <h1 style="margin: 0 0 6px; font-family: 'Manrope', sans-serif; font-size: 1.7rem; font-weight: 800;">Admin &amp; Revenue Metrics</h1>
+  <p style="margin: 0; color: var(--text-muted);">Stream 1: Campus &amp; Nearby Shop Ads &middot; Stream 2: Optional Seller Listing Boosts</p>
+</div>
+
+<% if (notice) { %>
+  <div style="background: rgba(245, 184, 0, 0.16); border: 1px solid rgba(245, 184, 0, 0.45); color: var(--gold); padding: 11px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700;">
+    <%= notice %>
+  </div>
+<% } %>
+
+<div class="admin-stats">
+  <div class="metric-card">
+    <div class="metric-val"><%= stats.totalUsers || 0 %></div>
+    <div class="metric-lbl">Registered Students</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val">&#8369;<%= Number(adMetrics.estimatedAdRevenue || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></div>
+    <div class="metric-lbl">Stream 1: Ad Click Revenue</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val">&#8369;<%= Number(stats.boostRevenue || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></div>
+    <div class="metric-lbl">Stream 2: Featured Boost Revenue</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val"><%= adMetrics.totalImpressions %> / <%= adMetrics.totalClicks %></div>
+    <div class="metric-lbl">Ad Views / Clicks</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val"><%= stats.activeBoosts || 0 %></div>
+    <div class="metric-lbl">Active Featured Listings</div>
+  </div>
+</div>
+
+<div class="admin-grid">
+  <section class="sys-card">
+    <h2 style="margin: 0 0 12px; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">Add Campus / Shop Ad</h2>
+    <form action="/admin/ads" method="POST" class="admin-form">
+      <input type="text" name="sponsor_name" placeholder="Sponsor Name (e.g., Claro Recto Print Shop)" required />
+      <select name="ad_type">
+        <option value="banner">Nearby Shop · Banner Ad</option>
+        <option value="sponsored">School Brand · Sponsored Post</option>
+      </select>
+      <input type="text" name="headline" placeholder="Ad Headline" required />
+      <input type="text" name="subtext" placeholder="Short promo details (optional)" />
+      <input type="text" name="target_url" value="/browse" placeholder="Target link (e.g., /buy?category=Calculators)" />
+      <input type="number" name="rate_per_click" step="0.50" value="2.50" placeholder="Rate per click (₱)" />
+      <button type="submit" class="sys-btn sys-btn-gold">Publish Ad</button>
+    </form>
+  </section>
+
+  <section class="sys-card" style="overflow-x: auto;">
+    <h2 style="margin: 0 0 12px; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">Active &amp; Past Sponsor Ads</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sponsor</th>
+          <th>Stream Type</th>
+          <th>Views</th>
+          <th>Clicks</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (ads && ads.length > 0) { %>
+          <% ads.forEach(ad => { %>
+            <tr>
+              <td>
+                <strong><%= ad.sponsor_name %></strong><br />
+                <span style="font-size: 0.8rem; color: var(--text-muted);"><%= ad.headline %></span>
+              </td>
+              <td><%= ad.ad_type === 'sponsored' ? 'School Brand' : 'Nearby Shop' %></td>
+              <td><%= ad.impressions %></td>
+              <td><%= ad.clicks %></td>
+              <td><%= ad.is_active ? 'Active' : 'Paused' %></td>
+              <td>
+                <form action="/admin/ads/<%= ad.id %>/toggle" method="POST" style="margin: 0;">
+                  <button type="submit" class="sys-btn" style="padding: 5px 10px; font-size: 0.78rem;">
+                    <%= ad.is_active ? 'Pause' : 'Activate' %>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="6" style="color: var(--text-muted);">No sponsor ads configured yet.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="sys-card" style="overflow-x: auto;">
+  <h2 style="margin: 0 0 12px; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">Marketplace Listings &amp; Boost Status</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Seller</th>
+        <th>Price</th>
+        <th>Boost Tier</th>
+        <th>Status</th>
+        <th>Moderation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (listings && listings.length > 0) { %>
+        <% listings.forEach(item => { %>
+          <tr>
+            <td><strong><%= item.name %></strong><br /><span style="font-size: 0.78rem; color: var(--text-muted);"><%= item.category %></span></td>
+            <td>@<%= item.seller_username || 'student' %></td>
+            <td>&#8369;<%= Number(item.price || 0).toLocaleString('en-PH') %></td>
+            <td>
+              <% if (item.boost_type === 'quick_boost') { %>
+                Quick Boost (&#8369;15)
+              <% } else if (item.boost_type === 'subject_pin') { %>
+                Subject Pin (&#8369;30)
+              <% } else { %>
+                Free Standard
+              <% } %>
+            </td>
+            <td><%= item.status %></td>
+            <td>
+              <form action="/admin/listings/<%= item.id %>/delete" method="POST" style="margin: 0;">
+                <button type="submit" class="sys-btn" style="background: #B91C1C; color: #FFFFFF; padding: 5px 10px; font-size: 0.78rem;">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      <% } else { %>
+        <tr><td colspan="6" style="color: var(--text-muted);">No listings yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('partials/layout-bottom', { activeTab: 'admin' }) %>

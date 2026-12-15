@@ -1,0 +1,35 @@
+<% const isDark = (typeof prefs !== 'undefined' && prefs && prefs.dark_mode) || (typeof themeClass !== 'undefined' && themeClass === 'theme-dark'); %>
+<!DOCTYPE html>
+<html lang="en" class="<%= isDark ? 'theme-dark' : '' %>">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · ' : '' %>EduSource Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+<body>
+  <header class="sys-header">
+    <div class="sys-header-inner">
+      <a href="/home" class="sys-brand">
+        <span class="sys-badge">USTP</span>
+        <span class="sys-brand-text">EduSource Corner</span>
+      </a>
+      <nav class="sys-nav" aria-label="Primary navigation">
+        <a href="/home" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'home') ? 'active' : '' %>">Home</a>
+        <a href="/browse" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'browse') ? 'active' : '' %>">Browse</a>
+        <a href="/buy" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'buy') ? 'active' : '' %>">Buy</a>
+        <a href="/sell" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'sell') ? 'active' : '' %>">Sell</a>
+        <a href="/chats" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'chats') ? 'active' : '' %>">Chats</a>
+        <a href="/me" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'me') ? 'active' : '' %>">Me</a>
+        <a href="/login" class="sys-auth-btn <%= (typeof activeTab !== 'undefined' && activeTab === 'login') ? 'active' : '' %>">Log In</a>
+        <a href="/signup" class="sys-auth-btn sys-auth-signup <%= (typeof activeTab !== 'undefined' && activeTab === 'signup') ? 'active' : '' %>">Sign Up</a>
+        <a href="/settings" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'settings') ? 'active' : '' %>">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sys-main">
+    <div class="sys-container">

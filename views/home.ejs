@@ -1,0 +1,333 @@
+<%- include('partials/layout-top', { pageTitle: 'Home', activeTab: 'home' }) %>
+
+<style>
+  .home-hero {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 24px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .home-title {
+    margin: 0 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .home-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .home-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-outline-soft {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .quick-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .quick-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--navy);
+  }
+
+  html.theme-dark .quick-card:hover {
+    border-color: var(--gold);
+  }
+
+  .quick-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .quick-desc {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .ads-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .ad-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--gold);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: transform 0.15s ease;
+  }
+
+  .ad-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .ad-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .ad-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+
+  .ad-sponsor {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .section-heading {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .see-all-link {
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  html.theme-dark .see-all-link {
+    color: var(--gold);
+  }
+
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .listing-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .listing-card.featured {
+    border-color: var(--gold);
+  }
+
+  .featured-tag {
+    display: inline-block;
+    background: rgba(245, 184, 0, 0.18);
+    color: var(--gold);
+    border: 1px solid rgba(245, 184, 0, 0.45);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .listing-thumb {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+  }
+
+  .listing-cat {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .listing-name {
+    margin: 4px 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .listing-meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .listing-price {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  html.theme-dark .listing-price {
+    color: var(--gold);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  @media (max-width: 768px) {
+    .home-hero {
+      padding: 20px;
+    }
+
+    .home-title {
+      font-size: 1.4rem;
+    }
+
+    .quick-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="home-hero">
+  <div>
+    <% if (currentUser && currentUser.full_name) { %>
+      <h1 class="home-title">Welcome back, <%= currentUser.full_name.split(' ')[0] %></h1>
+    <% } else { %>
+      <h1 class="home-title">Welcome to EduSource Corner</h1>
+    <% } %>
+    <p class="home-sub">Free for USTP students &middot; Textbooks, calculators, reviewers &amp; lab gear</p>
+  </div>
+
+  <div class="home-hero-actions">
+    <% if (!currentUser) { %>
+      <a href="/login" class="sys-btn btn-outline-soft">Log In</a>
+      <a href="/signup" class="sys-btn" style="background: var(--navy); color: #FFFFFF;">Sign Up</a>
+    <% } %>
+    <a href="/sell" class="sys-btn sys-btn-gold">+ Post a Listing</a>
+  </div>
+</div>
+
+<div class="quick-grid">
+  <a href="/sell" class="quick-card">
+    <div class="quick-title">Sell</div>
+    <div class="quick-desc">Post an academic item for free</div>
+  </a>
+  <a href="/buy" class="quick-card">
+    <div class="quick-title">Buy</div>
+    <div class="quick-desc">Search &amp; filter campus deals</div>
+  </a>
+  <a href="/browse" class="quick-card">
+    <div class="quick-title">Browse</div>
+    <div class="quick-desc">Explore all academic categories</div>
+  </a>
+</div>
+
+<% if (typeof ads !== 'undefined' && ads && ads.length > 0) { %>
+  <div class="ads-strip">
+    <% ads.forEach(ad => { %>
+      <a href="/ads/<%= ad.id %>/click" class="ad-card">
+        <div class="ad-top">
+          <span class="ad-badge">
+            <%= ad.ad_type === 'sponsored' ? 'School Brand · Sponsored' : 'Nearby Shop · Banner Ad' %>
+          </span>
+          <span class="ad-sponsor"><%= ad.sponsor_name %></span>
+        </div>
+        <div style="font-weight: 800; font-size: 0.98rem; margin-bottom: 2px;"><%= ad.headline %></div>
+        <% if (ad.subtext) { %>
+          <div style="font-size: 0.83rem; color: var(--text-muted);"><%= ad.subtext %></div>
+        <% } %>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="section-bar">
+  <h2 class="section-heading">Recent &amp; Featured Listings</h2>
+  <a href="/browse" class="see-all-link">See all &rsaquo;</a>
+</div>
+
+<% if (recentListings && recentListings.length > 0) { %>
+  <div class="listings-grid">
+    <% recentListings.forEach(item => { %>
+      <article class="listing-card <%= item.is_featured ? 'featured' : '' %>">
+        <div>
+          <% if (item.is_featured) { %>
+            <span class="featured-tag">
+              <%= item.boost_type === 'subject_pin' ? 'Subject Pinned' : 'Quick Boosted' %>
+            </span>
+          <% } %>
+          <% if (item.photo_url) { %>
+            <img src="<%= item.photo_url %>" alt="<%= item.name %>" class="listing-thumb" />
+          <% } %>
+          <div class="listing-cat"><%= item.category || 'Academic' %> &middot; <%= item.status || 'Available' %></div>
+          <h3 class="listing-name"><%= item.name %></h3>
+          <div class="listing-meta">@<%= item.seller_username || 'student' %></div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span class="listing-price">&#8369;<%= Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></span>
+          <a href="/items/<%= item.id %>" class="sys-btn">View</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="sys-card empty-state">
+    <p style="margin: 0 0 14px; color: var(--text-muted);">No listings posted yet.</p>
+    <a href="/sell" class="sys-btn sys-btn-gold">Create the First Listing</a>
+  </div>
+<% } %>
+
+<%- include('partials/layout-bottom', { activeTab: 'home' }) %>

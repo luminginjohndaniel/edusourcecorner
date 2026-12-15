@@ -1,0 +1,266 @@
+<%- include('partials/layout-top', { pageTitle: 'Me', activeTab: 'me' }) %>
+
+<style>
+  .profile-banner {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 28px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .avatar-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--navy-deep);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .verified-pill {
+    display: inline-block;
+    margin-top: 6px;
+    background: rgba(245, 184, 0, 0.2);
+    color: var(--gold);
+    border: 1px solid rgba(245, 184, 0, 0.45);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .profile-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-light-solid {
+    background: #FFFFFF;
+    color: var(--navy-deep);
+  }
+
+  .btn-navy-outline {
+    background: #1E3A5F;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-logout {
+    background: #B91C1C;
+    color: #FFFFFF;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .stat-lbl {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .me-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 18px;
+  }
+
+  .info-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .info-lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .info-val {
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+
+  .listing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+  }
+
+  .listing-row:last-child {
+    border-bottom: none;
+  }
+
+  .boost-pill {
+    display: inline-block;
+    background: rgba(245, 184, 0, 0.2);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 768px) {
+    .stats-row,
+    .me-grid,
+    .info-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="profile-banner">
+  <div class="profile-identity">
+    <div class="avatar-circle"><%= initials %></div>
+    <div>
+      <h1 style="margin: 0; font-family: 'Manrope', sans-serif; font-size: 1.5rem; font-weight: 800;">
+        <%= currentUser.full_name %>
+      </h1>
+      <div style="color: #CBD5E1; font-size: 0.92rem;">
+        @<%= currentUser.username %> &middot; <%= currentUser.program || 'USTP Student' %>
+      </div>
+      <span class="verified-pill">Verified USTP student</span>
+    </div>
+  </div>
+
+  <div class="profile-actions">
+    <a href="/settings" class="sys-btn sys-btn-gold">Edit Profile &amp; Settings</a>
+    <a href="/login" class="sys-btn btn-light-solid">Switch Account</a>
+    <a href="/signup" class="sys-btn btn-navy-outline">New Account</a>
+    <form action="/logout" method="POST" style="margin: 0;">
+      <button type="submit" class="sys-btn btn-logout">Log Out</button>
+    </form>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-val">&#8369;<%= Number(currentUser.total_spent || 0).toLocaleString('en-PH') %></div>
+    <div class="stat-lbl">Total spent</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val"><%= Number(currentUser.total_sold || 0) %></div>
+    <div class="stat-lbl">Items sold</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val"><%= myListings.length %></div>
+    <div class="stat-lbl">My listings</div>
+  </div>
+</div>
+
+<div class="me-grid">
+  <section class="sys-card">
+    <h2 style="margin: 0 0 14px; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">Personal information</h2>
+    <div class="info-list">
+      <div>
+        <div class="info-lbl">Age</div>
+        <div class="info-val"><%= currentUser.age ? currentUser.age + ' years old' : 'Not set' %></div>
+      </div>
+      <div>
+        <div class="info-lbl">Contact</div>
+        <div class="info-val"><%= currentUser.contact_number || 'Not set' %></div>
+      </div>
+      <div>
+        <div class="info-lbl">Address</div>
+        <div class="info-val"><%= currentUser.address || 'Not set' %></div>
+      </div>
+      <div>
+        <div class="info-lbl">Email</div>
+        <div class="info-val"><%= currentUser.email || 'Not set' %></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sys-card">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+      <h2 style="margin: 0; font-family: 'Manrope', sans-serif; font-size: 1.1rem;">My listings</h2>
+      <a href="/sell" class="sys-btn" style="padding: 7px 12px; font-size: 0.84rem;">+ New Item</a>
+    </div>
+
+    <% if (myListings && myListings.length > 0) { %>
+      <% myListings.forEach(item => { %>
+        <div class="listing-row">
+          <div>
+            <div style="font-weight: 700;">
+              <a href="/items/<%= item.id %>" style="color: inherit; text-decoration: none;"><%= item.name %></a>
+              <% if (item.is_boosted) { %>
+                <span class="boost-pill"><%= item.boost_type === 'subject_pin' ? 'Subject Pinned' : 'Quick Boosted' %></span>
+              <% } %>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-muted);">
+              &#8369;<%= Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %> &middot; <%= item.category %>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <form action="/listings/<%= item.id %>/boost" method="POST" style="display: flex; gap: 6px; align-items: center;">
+              <select name="boost_type" style="padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 0.8rem;">
+                <option value="quick_boost">Quick Boost (&#8369;15 &middot; 12h)</option>
+                <option value="subject_pin">Subject Pin (&#8369;30 &middot; 3d)</option>
+              </select>
+              <button type="submit" class="sys-btn sys-btn-gold" style="padding: 6px 10px; font-size: 0.8rem;">Boost</button>
+            </form>
+
+            <form action="/listings/<%= item.id %>/status" method="POST" style="display: flex; gap: 6px; align-items: center;">
+              <select name="status" style="padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 0.8rem;">
+                <option value="Available" <%= item.status === 'Available' ? 'selected' : '' %>>Available</option>
+                <option value="Reserved" <%= item.status === 'Reserved' ? 'selected' : '' %>>Reserved</option>
+                <option value="Sold" <%= item.status === 'Sold' ? 'selected' : '' %>>Sold</option>
+              </select>
+              <button type="submit" class="sys-btn" style="padding: 6px 10px; font-size: 0.8rem;">Update</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p style="color: var(--text-muted); margin: 8px 0 0;">You haven't posted any listings yet.</p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/layout-bottom', { activeTab: 'me' }) %>

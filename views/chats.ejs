@@ -1,0 +1,140 @@
+<%- include('partials/layout-top', { pageTitle: 'Chats', activeTab: 'chats' }) %>
+
+<style>
+  .chats-head h1 {
+    margin: 0 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  .chats-head p {
+    margin: 0 0 20px;
+    color: var(--text-muted);
+  }
+
+  .chats-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    min-height: 420px;
+  }
+
+  .convo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .convo-item {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .convo-item.active {
+    border-color: var(--navy);
+    background: rgba(6, 44, 82, 0.06);
+  }
+
+  .empty-box {
+    text-align: center;
+    padding: 48px 20px;
+  }
+
+  .msg-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-bottom: 14px;
+  }
+
+  .msg-bubble {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+
+  .msg-form {
+    display: flex;
+    gap: 10px;
+  }
+
+  .msg-input {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+  }
+
+  @media (max-width: 768px) {
+    .chats-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="chats-head">
+  <h1>Chats</h1>
+  <p>Coordinate campus meet-ups and ask sellers about listing details.</p>
+</div>
+
+<% if (conversations && conversations.length > 0) { %>
+  <div class="chats-layout">
+    <aside class="sys-card convo-list">
+      <% conversations.forEach(c => {
+        const otherName = c.user_one_id === currentUser.id ? (c.user_two_name || c.user_two_username) : (c.user_one_name || c.user_one_username);
+      %>
+        <a href="/chats?chat=<%= c.id %>" class="convo-item <%= activeChatId === c.id ? 'active' : '' %>">
+          <div style="font-weight: 700;"><%= otherName || 'Student Member' %></div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);"><%= c.item_name || 'Marketplace Inquiry' %></div>
+        </a>
+      <% }) %>
+    </aside>
+
+    <section class="sys-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="msg-thread">
+        <% if (activeMessages && activeMessages.length > 0) { %>
+          <% activeMessages.forEach(m => { %>
+            <div class="msg-bubble">
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">
+                <%= m.sender_name || m.sender_username || 'User' %>
+              </div>
+              <div><%= m.body %></div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p style="color: var(--text-muted); text-align: center; margin: 24px 0;">No messages in this thread yet.</p>
+        <% } %>
+      </div>
+
+      <% if (activeChatId) { %>
+        <form action="/chats/send" method="POST" class="msg-form">
+          <input type="hidden" name="conversation_id" value="<%= activeChatId %>" />
+          <input type="text" name="body" class="msg-input" placeholder="Write a message..." required />
+          <button type="submit" class="sys-btn">Send</button>
+        </form>
+      <% } %>
+    </section>
+  </div>
+<% } else { %>
+  <div class="sys-card empty-box">
+    <h2 style="margin: 0 0 8px; font-family: 'Manrope', sans-serif; font-size: 1.15rem;">No conversations yet.</h2>
+    <p style="margin: 0 0 16px; color: var(--text-muted);">
+      Browse academic listings and message a seller when you find something you like.
+    </p>
+    <a href="/browse" class="sys-btn">Browse listings</a>
+  </div>
+<% } %>
+
+<%- include('partials/layout-bottom', { activeTab: 'chats' }) %>

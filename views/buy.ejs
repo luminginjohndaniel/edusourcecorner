@@ -1,0 +1,185 @@
+<%- include('partials/layout-top', { pageTitle: 'Buy & Search', activeTab: 'buy' }) %>
+
+<style>
+  .buy-head {
+    margin-bottom: 18px;
+  }
+
+  .buy-head h1 {
+    margin: 0 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  .buy-head p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .filter-form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .filter-span-2 {
+    grid-column: span 2;
+  }
+
+  .filter-span-full {
+    grid-column: 1 / -1;
+  }
+
+  .field-input,
+  .field-select {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.94rem;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .result-title {
+    margin: 6px 0 4px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .result-meta {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .result-price {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  html.theme-dark .result-price {
+    color: var(--gold);
+  }
+
+  @media (max-width: 768px) {
+    .filter-form {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-span-2,
+    .filter-span-full {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<div class="buy-head">
+  <h1>Search academic items</h1>
+  <p>Filter textbooks, calculators, lab kits, and reviewers by keyword, category, or price.</p>
+</div>
+
+<form action="/buy" method="GET" class="sys-card filter-form">
+  <div class="filter-span-full">
+    <input
+      type="text"
+      name="q"
+      class="field-input"
+      placeholder="Search for academic materials..."
+      value="<%= filters.q %>"
+    />
+  </div>
+
+  <div class="filter-span-2">
+    <select name="category" class="field-select">
+      <% categories.forEach(cat => { %>
+        <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>>
+          <%= cat === 'All' ? 'All categories' : cat %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="filter-span-2">
+    <select name="sort" class="field-select">
+      <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest first</option>
+      <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+      <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+    </select>
+  </div>
+
+  <div class="filter-span-2">
+    <input
+      type="number"
+      name="minPrice"
+      step="0.01"
+      min="0"
+      class="field-input"
+      placeholder="Min &#8369;"
+      value="<%= filters.minPrice %>"
+    />
+  </div>
+
+  <div class="filter-span-2">
+    <input
+      type="number"
+      name="maxPrice"
+      step="0.01"
+      min="0"
+      class="field-input"
+      placeholder="Max &#8369;"
+      value="<%= filters.maxPrice %>"
+    />
+  </div>
+
+  <div class="filter-span-full">
+    <button type="submit" class="sys-btn" style="width: 100%; padding: 12px;">Apply filters</button>
+  </div>
+</form>
+
+<% if (results && results.length > 0) { %>
+  <div class="results-grid">
+    <% results.forEach(item => { %>
+      <article class="result-card">
+        <div>
+          <span class="result-meta"><%= item.category %> · <%= item.status %></span>
+          <h2 class="result-title"><%= item.name %></h2>
+          <div class="result-meta"><%= item.item_condition %> · @<%= item.seller_username %></div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span class="result-price">&#8369;<%= Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></span>
+          <a href="/items/<%= item.id %>" class="sys-btn">View</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="sys-card" style="text-align: center;">
+    <p class="result-meta" style="margin: 0 0 12px;">No matching items found.</p>
+    <a href="/buy" class="sys-btn">Reset Filters</a>
+  </div>
+<% } %>
+
+<%- include('partials/layout-bottom', { activeTab: 'buy' }) %>

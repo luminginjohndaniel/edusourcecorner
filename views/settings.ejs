@@ -1,0 +1,139 @@
+<%- include('partials/layout-top', { pageTitle: 'Settings', activeTab: 'settings' }) %>
+
+<style>
+  .settings-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .settings-head h1 {
+    margin: 0 0 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+  }
+
+  .settings-head p {
+    margin: 0 0 20px;
+    color: var(--text-muted);
+  }
+
+  .settings-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  .settings-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+  }
+
+  .saved-banner {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .settings-row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="settings-wrap">
+  <div class="settings-head">
+    <h1>Settings</h1>
+    <p>Preferences &amp; privacy · Manage your account and marketplace experience.</p>
+  </div>
+
+  <% if (savedNotice) { %>
+    <div class="saved-banner">Your profile and appearance settings have been saved.</div>
+  <% } %>
+
+  <form action="/settings" method="POST" class="sys-card settings-form">
+    <div class="settings-row-2">
+      <div>
+        <label class="field-label" for="full_name">Full name</label>
+        <input id="full_name" name="full_name" type="text" class="field-input" value="<%= currentUser.full_name || '' %>" required />
+      </div>
+
+      <div>
+        <label class="field-label" for="username">Username</label>
+        <input id="username" name="username" type="text" class="field-input" value="<%= currentUser.username || '' %>" required />
+      </div>
+    </div>
+
+    <div class="settings-row-2">
+      <div>
+        <label class="field-label" for="program">Degree program</label>
+        <input id="program" name="program" type="text" class="field-input" value="<%= currentUser.program || '' %>" />
+      </div>
+
+      <div>
+        <label class="field-label" for="age">Age</label>
+        <input id="age" name="age" type="number" min="15" max="99" class="field-input" value="<%= currentUser.age || '' %>" />
+      </div>
+    </div>
+
+    <div class="settings-row-2">
+      <div>
+        <label class="field-label" for="contact_number">Contact number</label>
+        <input id="contact_number" name="contact_number" type="text" class="field-input" value="<%= currentUser.contact_number || '' %>" />
+      </div>
+
+      <div>
+        <label class="field-label" for="address">Address / Campus area</label>
+        <input id="address" name="address" type="text" class="field-input" value="<%= currentUser.address || '' %>" />
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <div>
+        <div style="font-weight: 700;">Dark Mode</div>
+        <div style="font-size: 0.84rem; color: var(--text-muted);">Switch interface theme between Light Mode and Dark Mode</div>
+      </div>
+      <input type="checkbox" name="dark_mode" value="1" <%= prefs && prefs.dark_mode ? 'checked' : '' %> style="width: 18px; height: 18px;" />
+    </label>
+
+    <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+      <a href="/me" class="sys-btn" style="background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color);">Back to Profile</a>
+      <button type="submit" class="sys-btn">Save changes</button>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/layout-bottom', { activeTab: 'settings' }) %>
