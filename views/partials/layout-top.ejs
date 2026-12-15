@@ -24,8 +24,10 @@
         <a href="/sell" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'sell') ? 'active' : '' %>">Sell</a>
         <a href="/chats" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'chats') ? 'active' : '' %>">Chats</a>
         <a href="/me" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'me') ? 'active' : '' %>">Me</a>
+        <% if (typeof currentUser === 'undefined' || !currentUser) { %>
         <a href="/login" class="sys-auth-btn <%= (typeof activeTab !== 'undefined' && activeTab === 'login') ? 'active' : '' %>">Log In</a>
         <a href="/signup" class="sys-auth-btn sys-auth-signup <%= (typeof activeTab !== 'undefined' && activeTab === 'signup') ? 'active' : '' %>">Sign Up</a>
+       <% } %>
         <a href="/settings" class="<%= (typeof activeTab !== 'undefined' && activeTab === 'settings') ? 'active' : '' %>">Settings</a>
       </nav>
     </div>
