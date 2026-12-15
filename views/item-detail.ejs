@@ -52,7 +52,13 @@
       Seller: <strong style="color: var(--text-main);">@<%= item.seller_username %></strong>
       <% if (item.seller_program) { %> · <%= item.seller_program %><% } %>
     </div>
-    <a href="/chats" class="sys-btn sys-btn-gold">Message Seller</a>
+    <form action="/chats/start" method="POST" style="margin: 0;">
+  <input type="hidden" name="listing_id" value="<%= item.id %>">
+
+  <button type="submit" class="sys-btn sys-btn-gold">
+    Message Seller
+  </button>
+</form>
   </div>
 </div>
 

@@ -343,6 +343,112 @@ router.post('/listings/:id/boost', async (req, res) => {
   }
 });
 
+
+ // START CONVERSATION WITH SELLER
+router.post('/chats/start', async (req, res) => {
+  try {
+    const currentUser = await getCurrentUser(req);
+
+    if (!currentUser) {
+      return res.redirect('/login');
+    }
+
+    const listingId = Number(req.body?.listing_id);
+
+    if (!Number.isSafeInteger(listingId) || listingId <= 0) {
+      return res.status(400).send('Invalid listing.');
+    }
+
+    // Find the selected listing and its seller
+    const listings = await safeQuery(
+      `SELECT id, seller_id, name
+       FROM listings
+       WHERE id = ?
+       LIMIT 1`,
+      [listingId],
+      []
+    );
+
+    if (!listings.length) {
+      return res.status(404).send('Product not found.');
+    }
+
+    const listing = listings[0];
+    const buyerId = Number(currentUser.id);
+    const sellerId = Number(listing.seller_id);
+
+    // Prevent users from messaging themselves
+    if (buyerId === sellerId) {
+      return res.status(400).send(
+        'You cannot message your own listing.'
+      );
+    }
+
+    // Find an existing conversation
+    const findConversation = async () => {
+      return await safeQuery(
+        `SELECT id FROM conversations
+         WHERE listing_id = ?
+         AND is_simulated = 0
+         AND (
+           (user_one_id = ? AND user_two_id = ?)
+           OR
+           (user_one_id = ? AND user_two_id = ?)
+         )
+         ORDER BY id ASC
+         LIMIT 1`,
+        [
+          listingId,
+          buyerId,
+          sellerId,
+          sellerId,
+          buyerId
+        ],
+        []
+      );
+    };
+
+    let conversations = await findConversation();
+
+    // Create a conversation if none exists
+    if (!conversations.length) {
+      await safeQuery(
+        `INSERT INTO conversations
+         (
+           user_one_id,
+           user_two_id,
+           listing_id,
+           is_simulated
+         )
+         VALUES (?, ?, ?, 0)`,
+        [buyerId, sellerId, listingId],
+        null
+      );
+
+      conversations = await findConversation();
+    }
+
+    if (!conversations.length) {
+      return res.status(500).send(
+        'Unable to create conversation.'
+      );
+    }
+
+    // Open the correct private conversation
+    return res.redirect(
+      303,
+      '/chats?chat=' + conversations[0].id
+    );
+
+  } catch (err) {
+    console.error('Start conversation error:', err);
+
+    return res.status(500).send(
+      'Failed to start conversation.'
+    );
+  }
+});
+
 // CHATS
 router.get('/chats', async (req, res) => {
   try {
