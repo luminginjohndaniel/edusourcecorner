@@ -137,4 +137,229 @@
   </div>
 <% } %>
 
+
+
+<script>
+(() => {
+  const form = document.querySelector('.msg-form');
+  const thread = document.querySelector('.msg-thread');
+
+  if (!form || !thread) return;
+
+  const input = form.querySelector('[name="body"]');
+  const button = form.querySelector('[type="submit"]');
+
+  const conversationId = form.querySelector(
+    '[name="conversation_id"]'
+  ).value;
+
+  let sending = false;
+  let refreshing = false;
+  let revision = 0;
+
+  // Scroll to newest message
+  function scrollToBottom() {
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  // Detect whether user is reading older messages
+  function isNearBottom() {
+    return (
+      thread.scrollHeight -
+      thread.scrollTop -
+      thread.clientHeight
+    ) < 100;
+  }
+
+  // Extract the updated chat from the server response
+  async function extractThread(response) {
+    if (!response.ok) {
+      throw new Error(
+        'Chat request failed: ' + response.status
+      );
+    }
+
+    const html = await response.text();
+
+    const page = new DOMParser().parseFromString(
+      html,
+      'text/html'
+    );
+
+    const updatedThread = page.querySelector(
+      '.msg-thread'
+    );
+
+    const updatedId = page.querySelector(
+      '.msg-form [name="conversation_id"]'
+    );
+
+    if (
+      !updatedThread ||
+      !updatedId ||
+      updatedId.value !== conversationId
+    ) {
+      throw new Error('Conversation unavailable.');
+    }
+
+    return updatedThread;
+  }
+
+  // Automatically receive new messages
+  async function refreshMessages() {
+    if (
+      sending ||
+      refreshing ||
+      document.hidden
+    ) return;
+
+    refreshing = true;
+    const requestRevision = revision;
+
+    try {
+      const response = await fetch(
+        '/chats?chat=' +
+        encodeURIComponent(conversationId),
+        {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        }
+      );
+
+      const updatedThread = await extractThread(
+        response
+      );
+
+      // Ignore outdated responses
+      if (
+        sending ||
+        requestRevision !== revision
+      ) return;
+
+      // Only update when messages actually change
+      if (
+        thread.innerHTML !== updatedThread.innerHTML
+      ) {
+        const shouldScroll = isNearBottom();
+        const previousScroll = thread.scrollTop;
+
+        thread.innerHTML = updatedThread.innerHTML;
+
+        if (shouldScroll) {
+          scrollToBottom();
+        } else {
+          thread.scrollTop = previousScroll;
+        }
+      }
+
+    } catch (error) {
+      console.error('Chat refresh:', error);
+
+    } finally {
+      refreshing = false;
+    }
+  }
+
+  // Send message without refreshing the page
+  document.addEventListener(
+    'submit',
+    async (event) => {
+
+      if (!event.target.matches('.msg-form')) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (sending) return;
+
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      if (message.length > 2000) {
+        alert('Your message is too long.');
+        return;
+      }
+
+      sending = true;
+      revision++;
+
+      button.disabled = true;
+      input.readOnly = true;
+
+      try {
+        const data = new URLSearchParams(
+          new FormData(form)
+        );
+
+        const response = await fetch('/chats/send', {
+          method: 'POST',
+          body: data,
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const updatedThread = await extractThread(
+          response
+        );
+
+        thread.innerHTML = updatedThread.innerHTML;
+
+        input.value = '';
+
+        scrollToBottom();
+
+      } catch (error) {
+        console.error('Send message:', error);
+
+        alert(
+          'Message delivery could not be confirmed. ' +
+          'Check your conversation before sending again.'
+        );
+
+      } finally {
+        sending = false;
+        button.disabled = false;
+        input.readOnly = false;
+
+        input.focus({
+          preventScroll: true
+        });
+      }
+    },
+    true
+  );
+
+  // Check for new messages every 2 seconds
+  setInterval(refreshMessages, 2000);
+
+  // Refresh immediately when returning to the tab
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (!document.hidden) {
+        refreshMessages();
+      }
+    }
+  );
+
+  scrollToBottom();
+
+  console.log('Secure live messaging activated.');
+
+})();
+</script>
+
+<style>
+  .chats-layout,
+  .chats-layout *,
+  .msg-thread,
+  .msg-form {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+</style>
+
 <%- include('partials/layout-bottom', { activeTab: 'chats' }) %>

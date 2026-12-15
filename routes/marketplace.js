@@ -344,6 +344,138 @@ router.post('/listings/:id/boost', async (req, res) => {
 });
 
 
+// CHAT REQUEST SECURITY
+router.post(
+  ['/chats/start', '/chats/send'],
+  (req, res, next) => {
+    try {
+      const source = req.get('origin') ||
+                     req.get('referer');
+
+      const origin = new URL(source).origin;
+      const host = req.get('host');
+
+      const allowedOrigins = [
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        'https://edusourcecorner-1.onrender.com'
+      ];
+
+      if (
+        !allowedOrigins.includes(origin) ||
+        new URL(origin).host !== host
+      ) {
+        return res.status(403).send(
+          'Unauthorized request.'
+        );
+      }
+
+      next();
+
+    } catch (err) {
+      return res.status(403).send(
+        'Invalid request origin.'
+      );
+    }
+  }
+);
+
+
+// UPDATE PRODUCT AVAILABILITY
+router.post('/items/:id/status', async (req, res) => {
+  try {
+    const currentUser = await getCurrentUser(req);
+
+    if (!currentUser) {
+      return res.redirect('/login');
+    }
+
+    // Protect against cross-site submissions
+    const source = req.get('origin') || req.get('referer');
+
+    const allowedOrigins = [
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'https://edusourcecorner-1.onrender.com'
+    ];
+
+    let origin;
+
+    try {
+      origin = new URL(source).origin;
+    } catch {
+      return res.status(403).send('Invalid request origin.');
+    }
+
+    if (
+      !allowedOrigins.includes(origin) ||
+      new URL(origin).host !== req.get('host')
+    ) {
+      return res.status(403).send('Unauthorized request.');
+    }
+
+    const listingId = Number(req.params.id);
+    const status = req.body?.status;
+
+    const allowedStatuses = [
+      'Available',
+      'Reserved',
+      'Sold'
+    ];
+
+    if (
+      !Number.isSafeInteger(listingId) ||
+      listingId <= 0
+    ) {
+      return res.status(400).send('Invalid product.');
+    }
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).send('Invalid status.');
+    }
+
+    // Verify that the current user owns the product
+    const listings = await safeQuery(
+      `SELECT id FROM listings
+       WHERE id = ? AND seller_id = ?
+       LIMIT 1`,
+      [listingId, currentUser.id],
+      []
+    );
+
+    if (!listings.length) {
+      return res.status(403).send(
+        'You cannot modify this listing.'
+      );
+    }
+
+    // Update only the owner's product
+    const result = await safeQuery(
+      `UPDATE listings
+       SET status = ?
+       WHERE id = ? AND seller_id = ?`,
+      [status, listingId, currentUser.id],
+      null
+    );
+
+    if (!result) {
+      return res.status(500).send(
+        'Unable to update listing.'
+      );
+    }
+
+    return res.redirect(303, '/items/' + listingId);
+
+  } catch (err) {
+    console.error('Update listing error:', err);
+
+    return res.status(500).send(
+      'Failed to update listing status.'
+    );
+  }
+});
+
+
  // START CONVERSATION WITH SELLER
 router.post('/chats/start', async (req, res) => {
   try {
@@ -361,7 +493,7 @@ router.post('/chats/start', async (req, res) => {
 
     // Find the selected listing and its seller
     const listings = await safeQuery(
-      `SELECT id, seller_id, name
+      `SELECT id, seller_id, name, status
        FROM listings
        WHERE id = ?
        LIMIT 1`,
@@ -374,6 +506,11 @@ router.post('/chats/start', async (req, res) => {
     }
 
     const listing = listings[0];
+    if (listing.status === 'Sold') {
+  return res.status(409).send(
+    'This product has already been sold.'
+  );
+}
     const buyerId = Number(currentUser.id);
     const sellerId = Number(listing.seller_id);
 
@@ -473,19 +610,43 @@ router.get('/chats', async (req, res) => {
     );
 
     const activeChatId = req.query.chat ? Number(req.query.chat) : (conversations[0] ? conversations[0].id : null);
+if (
+  req.query.chat !== undefined &&
+  (!Number.isSafeInteger(activeChatId) || activeChatId <= 0)
+) {
+  return res.status(404).send('Conversation not found.');
+}
+
+if (
+  activeChatId &&
+  !conversations.some(
+    c => Number(c.id) === Number(activeChatId)
+  )
+) {
+  return res.status(404).send('Conversation not found.');
+}
     let activeMessages = [];
 
-    if (activeChatId) {
-      activeMessages = await safeQuery(
-        `SELECT m.*, u.username AS sender_username, u.full_name AS sender_name
-         FROM messages m
-         LEFT JOIN users u ON u.id = m.sender_id
-         WHERE m.conversation_id = ?
-         ORDER BY m.created_at ASC, m.id ASC`,
-        [activeChatId],
-        []
-      );
-    }
+    
+if (activeChatId) {
+  activeMessages = await safeQuery(
+    `SELECT m.*,
+            m.sent_at AS created_at,
+            u.username AS sender_username,
+            u.full_name AS sender_full_name
+     FROM messages m
+     INNER JOIN conversations c
+       ON c.id = m.conversation_id
+     LEFT JOIN users u
+       ON u.id = m.sender_id
+     WHERE m.conversation_id = ?
+       AND (c.user_one_id = ? OR c.user_two_id = ?)
+     ORDER BY m.sent_at ASC, m.id ASC`,
+    [activeChatId, currentUser.id, currentUser.id],
+    []
+  );
+}
+
 
     res.render('chats', {
       pageTitle: 'Chats',
@@ -502,30 +663,93 @@ router.get('/chats', async (req, res) => {
   }
 });
 
-// SEND MESSAGE
+
+// SECURE MESSAGE SENDING
 router.post('/chats/send', async (req, res) => {
   try {
     const currentUser = await getCurrentUser(req);
+
     if (!currentUser) {
       return res.redirect('/login');
     }
 
-    const conversationId = Number(req.body.conversation_id);
-    const body = (req.body.body || '').trim();
+    const conversationId = Number(
+      req.body?.conversation_id
+    );
 
-    if (conversationId && body) {
-      await safeQuery(
-        'INSERT INTO messages (conversation_id, sender_id, body) VALUES (?, ?, ?)',
-        [conversationId, currentUser.id, body]
+    const body = String(req.body?.body || '').trim();
+
+    if (
+      !Number.isSafeInteger(conversationId) ||
+      conversationId <= 0
+    ) {
+      return res.status(400).send(
+        'Invalid conversation.'
       );
     }
 
-    res.redirect(conversationId ? `/chats?chat=${conversationId}` : '/chats');
+    if (!body || body.length > 2000) {
+      return res.status(400).send(
+        'Message must contain 1 to 2000 characters.'
+      );
+    }
+
+    // Save only if the sender belongs to the conversation
+    const result = await safeQuery(
+      `INSERT INTO messages
+         (conversation_id, sender_id, body)
+       SELECT c.id, ?, ?
+       FROM conversations c
+       WHERE c.id = ?
+       AND (
+         c.user_one_id = ?
+         OR c.user_two_id = ?
+       )`,
+      [
+        currentUser.id,
+        body,
+        conversationId,
+        currentUser.id,
+        currentUser.id
+      ],
+      null
+    );
+
+    if (!result) {
+      return res.status(500).send(
+        'Unable to save message.'
+      );
+    }
+
+    if (result.affectedRows !== 1) {
+      return res.status(403).send(
+        'You cannot send messages to this conversation.'
+      );
+    }
+
+    // Update conversation activity
+    await safeQuery(
+      `UPDATE conversations
+       SET updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [conversationId],
+      null
+    );
+
+    return res.redirect(
+      303,
+      '/chats?chat=' + conversationId
+    );
+
   } catch (err) {
-    console.error('POST /chats/send error:', err);
-    res.status(500).send(`Failed to send message: ${err.message}`);
+    console.error('Send message error:', err);
+
+    return res.status(500).send(
+      'Failed to send message.'
+    );
   }
 });
+
 
 // ME / PROFILE HUB
 router.get('/me', async (req, res) => {
