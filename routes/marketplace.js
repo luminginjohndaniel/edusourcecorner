@@ -267,7 +267,7 @@ router.post('/sell', upload.single('photo'), async (req, res) => {
       `INSERT INTO listings
         (seller_id, name, description, price, category, item_condition, status, photo_url, boost_type, boost_fee, boost_expires_at)
        VALUES (?, ?, ?, ?, ?, ?, 'Available', ?, ?, ?, ${boostIntervalSql})`,
-      [currentUser.id, name, description || null, price, category, itemCondition, photoUrl, boostType, boostFee]
+      [currentUser.id, name, description, price, category, itemCondition, photoUrl, boostType, boostFee]
     );
 
     res.redirect('/browse');
