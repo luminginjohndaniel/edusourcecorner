@@ -922,6 +922,164 @@ router.get('/items/:id', async (req, res) => {
   }
 });
 
+
+// ADMIN ACCESS PROTECTION
+router.use('/admin', async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+
+    const currentUser = await getCurrentUser(req);
+
+    const sessionUserId = Number(req.session?.userId);
+
+    const adminIds = (process.env.ADMIN_USER_IDS || '')
+      .split(',')
+      .map(id => Number(id.trim()))
+      .filter(id => Number.isSafeInteger(id) && id > 0);
+
+    if (!currentUser) {
+      return res.redirect('/login');
+    }
+
+    if (
+      !Number.isSafeInteger(sessionUserId) ||
+      sessionUserId <= 0 ||
+      sessionUserId !== Number(currentUser.id) ||
+      !adminIds.includes(sessionUserId)
+    ) {
+      return res.status(403).send(
+        'Access denied. Administrators only.'
+      );
+    }
+
+    req.adminUser = currentUser;
+
+    next();
+
+  } catch (err) {
+    console.error('Admin access error:', err);
+    return res.status(500).send('Unable to verify access.');
+  }
+});
+
+
+// REGISTERED STUDENT MANAGEMENT
+router.get('/admin/students', async (req, res) => {
+  try {
+    const currentUser = req.adminUser;
+
+    const students = await safeQuery(
+      `SELECT
+        u.id,
+        u.full_name,
+        u.username,
+        u.program,
+        u.created_at,
+        u.is_simulated,
+
+        (SELECT COUNT(*)
+         FROM listings l
+         WHERE l.seller_id = u.id) AS total_listings,
+
+        (SELECT COUNT(*)
+         FROM listings l
+         WHERE l.seller_id = u.id
+         AND l.status = 'Sold') AS sold_listings
+
+       FROM users u
+       ORDER BY u.id DESC`,
+      [],
+      null
+    );
+
+    if (!Array.isArray(students)) {
+      return res.status(500).send(
+        'Unable to retrieve students.'
+      );
+    }
+
+    res.render('admin-details', {
+      pageTitle: 'Registered Students',
+      activeTab: 'admin',
+      currentUser,
+      prefs: {
+        dark_mode: Boolean(currentUser.dark_mode)
+      },
+      students,
+      listing: null
+    });
+
+  } catch (err) {
+    console.error('Student management error:', err);
+    res.status(500).send('Failed to load students.');
+  }
+});
+
+
+// MARKETPLACE LISTING DETAILS
+router.get('/admin/listings/:id', async (req, res) => {
+  try {
+    const currentUser = req.adminUser;
+    const listingId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(listingId) ||
+        listingId <= 0) {
+      return res.status(400).send('Invalid listing.');
+    }
+
+    const listings = await safeQuery(
+      `SELECT
+        l.id,
+        l.name,
+        l.category,
+        l.price,
+        l.description,
+        l.item_condition,
+        l.status,
+        l.likes_count,
+        l.created_at,
+        l.boost_type,
+        l.boost_fee,
+        l.boost_expires_at,
+        u.username AS seller_username,
+        u.full_name AS seller_full_name
+
+       FROM listings l
+       LEFT JOIN users u
+         ON u.id = l.seller_id
+       WHERE l.id = ?
+       LIMIT 1`,
+      [listingId],
+      null
+    );
+
+    if (!Array.isArray(listings)) {
+      return res.status(500).send(
+        'Unable to retrieve listing.'
+      );
+    }
+
+    if (!listings.length) {
+      return res.status(404).send('Listing not found.');
+    }
+
+    res.render('admin-details', {
+      pageTitle: 'Marketplace Listing Details',
+      activeTab: 'admin',
+      currentUser,
+      prefs: {
+        dark_mode: Boolean(currentUser.dark_mode)
+      },
+      students: [],
+      listing: listings[0]
+    });
+
+  } catch (err) {
+    console.error('Listing details error:', err);
+    res.status(500).send('Failed to load listing.');
+  }
+});
+
 // ADMIN MODERATION & REVENUE METRICS PANEL
 router.get('/admin', async (req, res) => {
   try {

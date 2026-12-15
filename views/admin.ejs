@@ -82,10 +82,30 @@
 <% } %>
 
 <div class="admin-stats">
-  <div class="metric-card">
-    <div class="metric-val"><%= stats.totalUsers || 0 %></div>
-    <div class="metric-lbl">Registered Students</div>
+  
+<a href="/admin/students"
+   class="metric-card"
+   style="display:block;
+          text-decoration:none;
+          color:inherit;
+          cursor:pointer;">
+
+  <div class="metric-val">
+    <%= stats.totalUsers || 0 %>
   </div>
+
+  <div class="metric-lbl">
+    Registered Students
+  </div>
+
+  <div style="font-size:12px;
+              color:var(--text-muted);
+              margin-top:8px;">
+    View all students &rarr;
+  </div>
+
+</a>
+
   <div class="metric-card">
     <div class="metric-val">&#8369;<%= Number(adMetrics.estimatedAdRevenue || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) %></div>
     <div class="metric-lbl">Stream 1: Ad Click Revenue</div>
@@ -180,7 +200,14 @@
       <% if (listings && listings.length > 0) { %>
         <% listings.forEach(item => { %>
           <tr>
-            <td><strong><%= item.name %></strong><br /><span style="font-size: 0.78rem; color: var(--text-muted);"><%= item.category %></span></td>
+            <td>
+              <strong>
+              <a href="/admin/listings/<%= item.id %>"
+   style="color:inherit; text-decoration:underline;">
+  <%= item.name %>
+</a>
+</strong>
+<br /><span style="font-size: 0.78rem; color: var(--text-muted);"><%= item.category %></span></td>
             <td>@<%= item.seller_username || 'student' %></td>
             <td>&#8369;<%= Number(item.price || 0).toLocaleString('en-PH') %></td>
             <td>
