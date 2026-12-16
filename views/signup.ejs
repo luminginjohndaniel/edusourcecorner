@@ -128,6 +128,22 @@
       />
     </div>
 
+    <div>
+      <label class="field-label" for="school_name">School Name</label>
+      <input id="school_name" name="school_name" type="text" class="field-input"
+        placeholder="e.g. University of Science and Technology of Southern Philippines"
+        maxlength="160" value="<%= (formData && formData.school_name) || '' %>" required />
+    </div>
+    <div>
+      <label class="field-label" for="school_id">School ID / Student Number</label>
+      <input id="school_id" name="school_id" type="text" class="field-input"
+        placeholder="Enter your school-issued student number" maxlength="64"
+        value="<%= (formData && formData.school_id) || '' %>" required />
+      <p style="font-size:0.8rem; color:var(--text-muted); margin:6px 0 0;">
+        Enter your own student number. Your school information is available to authorized administrators for account management, not displayed on public listings. It is self-reported, not verified by your school.
+      </p>
+    </div>
+
     <div class="auth-row-2">
       <div>
         <label class="field-label" for="password">Password</label>

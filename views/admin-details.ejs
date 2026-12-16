@@ -106,7 +106,7 @@
         type="search"
         id="studentSearch"
         class="admin-search"
-        placeholder="Search name, username or program..."
+        placeholder="Search name, username, program, school or ID..."
       >
 
       <% if (!students.length) { %>
@@ -120,7 +120,9 @@
           data-search="<%= [
             student.full_name,
             student.username,
-            student.program
+            student.program,
+            student.school_name,
+            student.school_id
           ].join(' ').toLowerCase() %>"
         >
 
@@ -161,6 +163,15 @@
               <div class="detail-value">
                 <%= student.program || 'Not provided' %>
               </div>
+            </div>
+
+            <div>
+              <div class="detail-label">School Name (self-reported)</div>
+              <div class="detail-value"><%= student.school_name || 'Not provided' %></div>
+            </div>
+            <div>
+              <div class="detail-label">School ID / Student Number</div>
+              <div class="detail-value"><%= student.school_id || 'Not provided' %></div>
             </div>
 
             <div>

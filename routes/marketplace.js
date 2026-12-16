@@ -234,7 +234,7 @@ router.post('/sell', upload.single('photo'), async (req, res) => {
     const price = Number(req.body.price);
     const itemCondition = (req.body.item_condition || '').trim();
     const category = (req.body.category || '').trim();
-    const description = (req.body.description || '').trim();
+    const description = typeof req.body.description === 'string' ? req.body.description.trim() : '';
     const rawBoost = (req.body.boost_type || 'none').trim();
 
     if (!name || Number.isNaN(price) || price < 0 || !itemCondition || !category) {
@@ -924,6 +924,8 @@ router.get('/admin/students', async (req, res) => {
         u.full_name,
         u.username,
         u.program,
+        u.school_name,
+        u.school_id,
         u.created_at,
         u.is_simulated,
 
@@ -1164,89 +1166,57 @@ router.get('/signup', async (req, res) => {
 
 // SIGN UP SUBMIT
 router.post('/signup', async (req, res) => {
+  const body = req.body || {};
+  const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
+  const fullName = text('full_name');
+  const username = text('username').toLowerCase();
+  const email = text('email').toLowerCase();
+  const program = text('program') || 'BS Information Technology';
+  const schoolName = text('school_name');
+  const schoolId = text('school_id');
+  const password = body.password;
+  const confirmPassword = body.confirm_password;
+  const formData = { full_name: fullName, username, email, program,
+    school_name: schoolName, school_id: schoolId };
+
+  const fail = (status, errorMessage) => res.status(status).render('signup', {
+    pageTitle: 'Sign Up', activeTab: 'signup', currentUser: null,
+    prefs: { dark_mode: false }, errorMessage, formData
+  });
+
   try {
-    const fullName = (req.body.full_name || '').trim();
-    const username = (req.body.username || '').trim().toLowerCase();
-    const email = (req.body.email || '').trim().toLowerCase();
-    const program = (req.body.program || 'BS Information Technology').trim();
-    const password = req.body.password || '';
-    const confirmPassword = req.body.confirm_password || '';
-
-    const formData = { full_name: fullName, username, email, program };
-
-    if (!fullName || !username || !email || !password) {
-      return res.status(400).render('signup', {
-        pageTitle: 'Sign Up',
-        activeTab: 'signup',
-        currentUser: null,
-        prefs: { dark_mode: false },
-        errorMessage: 'Please complete all required fields.',
-        formData
-      });
+    if (!fullName || !username || !email || !schoolName || !schoolId || !password) {
+      return fail(400, 'Please complete all required fields, including school name and school ID.');
     }
-
+    if (fullName.length > 120 || username.length > 60 || email.length > 120 ||
+        program.length > 100 || schoolName.length > 160 || schoolId.length > 64 ||
+        /[\x00-\x1f\x7f]/.test(schoolName + schoolId)) {
+      return fail(400, 'Please check the field lengths and enter a valid school name and school ID.');
+    }
     if (!validPasswordInput(password) || password.length < 6) {
-      return res.status(400).render('signup', {
-        pageTitle: 'Sign Up',
-        activeTab: 'signup',
-        currentUser: null,
-        prefs: { dark_mode: false },
-        errorMessage: 'Password must be at least 6 characters and at most 1024 UTF-8 bytes.',
-        formData
-      });
+      return fail(400, 'Password must be at least 6 characters and at most 1024 UTF-8 bytes.');
     }
-
     if (password !== confirmPassword) {
-      return res.status(400).render('signup', {
-        pageTitle: 'Sign Up',
-        activeTab: 'signup',
-        currentUser: null,
-        prefs: { dark_mode: false },
-        errorMessage: 'Passwords do not match.',
-        formData
-      });
+      return fail(400, 'Passwords do not match.');
     }
-
     const [[existing]] = await db.query(
       'SELECT id FROM users WHERE LOWER(username) = ? OR LOWER(email) = ? LIMIT 1',
       [username, email]
     );
-
-    if (existing) {
-      return res.status(400).render('signup', {
-        pageTitle: 'Sign Up',
-        activeTab: 'signup',
-        currentUser: null,
-        prefs: { dark_mode: false },
-        errorMessage: 'That username or email is already registered.',
-        formData
-      });
-    }
+    if (existing) return fail(400, 'That username or email is already registered.');
 
     const passwordHash = hashPassword(password);
     const [result] = await db.query(
-      `INSERT INTO users (full_name, username, email, password_hash, program, total_spent, total_sold, dark_mode)
-       VALUES (?, ?, ?, ?, ?, 0, 0, 0)`,
-      [fullName, username, email, passwordHash, program]
+      `INSERT INTO users (full_name, username, email, password_hash, program, school_name, school_id, total_spent, total_sold, dark_mode)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0)`,
+      [fullName, username, email, passwordHash, program, schoolName, schoolId]
     );
-
     res.setSessionUser(result.insertId);
-    res.redirect('/me');
+    return res.redirect('/me');
   } catch (err) {
-    console.error('POST /signup error:', err);
-    res.status(500).render('signup', {
-      pageTitle: 'Sign Up',
-      activeTab: 'signup',
-      currentUser: null,
-      prefs: { dark_mode: false },
-      errorMessage: `Sign up failed: ${err.message}`,
-      formData: {
-        full_name: req.body.full_name || '',
-        username: req.body.username || '',
-        email: req.body.email || '',
-        program: req.body.program || 'BS Information Technology'
-      }
-    });
+    if (err.code === 'ER_DUP_ENTRY') return fail(400, 'That username or email is already registered.');
+    console.error('POST /signup error:', err.code || 'UNKNOWN');
+    return fail(500, 'Sign up is unavailable. Please try again later.');
   }
 });
 
